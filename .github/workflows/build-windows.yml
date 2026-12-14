@@ -1,0 +1,31 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyinstaller pillow
+
+      - name: Convert icon and build .exe
+        run: |
+          python -c "from PIL import Image; Image.open('logo.png').save('logo.ico', sizes=[(256,256)])"
+          pyinstaller --onefile --windowed --icon="logo.ico" --name "galaxyloader" galaxyloader.py
+
+      - name: Upload galaxyloader.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxyloader-windows
+          path: dist/galaxyloader.exe
